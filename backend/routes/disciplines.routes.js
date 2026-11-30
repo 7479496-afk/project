@@ -148,7 +148,7 @@ router.put(
 router.delete(
   '/disciplines/:id',
   requireAuth,
-  requireRole('admin'),
+  requireRole('admin', 'teacher'),
   async (req, res) => {
     const id = Number(req.params.id);
 

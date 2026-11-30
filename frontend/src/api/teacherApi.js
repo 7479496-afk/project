@@ -24,6 +24,13 @@ export function createDiscipline(token, name) {
   });
 }
 
+export function deleteDiscipline(token, id) {
+  return apiRequest(`/disciplines/${id}`, {
+    method: 'DELETE',
+    token,
+  });
+}
+
 export function getLessons(token, archived = false) {
   const query = archived ? '?archived=1' : '?archived=0';
   return apiRequest(`/lessons${query}`, { token });

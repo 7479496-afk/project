@@ -4,6 +4,7 @@ import { useAuthStore } from '../../store/authStore';
 import {
   createDiscipline,
   createGroup,
+  deleteDiscipline,
   getDisciplines,
   getGroups,
 } from '../../api/teacherApi';
@@ -21,6 +22,7 @@ export default function TeacherCatalogPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSavingGroup, setIsSavingGroup] = useState(false);
   const [isSavingDiscipline, setIsSavingDiscipline] = useState(false);
+  const [deletingDisciplineId, setDeletingDisciplineId] = useState(null);
 
   async function loadCatalog() {
     setIsLoading(true);
@@ -79,13 +81,34 @@ export default function TeacherCatalogPage() {
     }
   }
 
+  async function handleDeleteDiscipline(discipline) {
+    const confirmed = window.confirm(
+      `Видалити дисципліну "${discipline.name}"?`
+    );
+    if (!confirmed) return;
+
+    setDeletingDisciplineId(discipline.id);
+    setError('');
+    setSuccess('');
+
+    try {
+      await deleteDiscipline(token, discipline.id);
+      setSuccess('Дисципліну видалено');
+      await loadCatalog();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setDeletingDisciplineId(null);
+    }
+  }
+
   return (
     <AppShell title="Панель викладача" navItems={teacherNavItems}>
       <section>
         <h1 className="text-2xl font-semibold text-ink">Групи і дисципліни</h1>
         <p className="mt-2 text-sm text-muted">
-          Створюйте самі — без адміністратора. Редагування та видалення лишаються
-          в кабінеті адміністратора.
+          Створюйте групи й дисципліни самі. Дисципліни також можна видаляти
+          (якщо по них немає занять).
         </p>
 
         {error ? (
@@ -169,8 +192,21 @@ export default function TeacherCatalogPage() {
               ) : (
                 <ul className="divide-y divide-line">
                   {disciplines.map((item) => (
-                    <li key={item.id} className="px-3 py-2 text-sm text-ink">
-                      {item.name}
+                    <li
+                      key={item.id}
+                      className="flex items-center justify-between gap-3 px-3 py-2 text-sm text-ink"
+                    >
+                      <span>{item.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteDiscipline(item)}
+                        disabled={deletingDisciplineId === item.id}
+                        className="shrink-0 rounded-lg border border-red-200 px-2.5 py-1 text-xs font-medium text-danger hover:bg-red-50 disabled:opacity-60"
+                      >
+                        {deletingDisciplineId === item.id
+                          ? 'Видалення...'
+                          : 'Видалити'}
+                      </button>
                     </li>
                   ))}
                 </ul>
