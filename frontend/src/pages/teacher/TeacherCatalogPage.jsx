@@ -5,6 +5,7 @@ import {
   createDiscipline,
   createGroup,
   deleteDiscipline,
+  deleteGroup,
   getDisciplines,
   getGroups,
 } from '../../api/teacherApi';
@@ -22,6 +23,7 @@ export default function TeacherCatalogPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSavingGroup, setIsSavingGroup] = useState(false);
   const [isSavingDiscipline, setIsSavingDiscipline] = useState(false);
+  const [deletingGroupId, setDeletingGroupId] = useState(null);
   const [deletingDisciplineId, setDeletingDisciplineId] = useState(null);
 
   async function loadCatalog() {
@@ -81,6 +83,25 @@ export default function TeacherCatalogPage() {
     }
   }
 
+  async function handleDeleteGroup(group) {
+    const confirmed = window.confirm(`Видалити групу "${group.name}"?`);
+    if (!confirmed) return;
+
+    setDeletingGroupId(group.id);
+    setError('');
+    setSuccess('');
+
+    try {
+      await deleteGroup(token, group.id);
+      setSuccess('Групу видалено');
+      await loadCatalog();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setDeletingGroupId(null);
+    }
+  }
+
   async function handleDeleteDiscipline(discipline) {
     const confirmed = window.confirm(
       `Видалити дисципліну "${discipline.name}"?`
@@ -107,8 +128,8 @@ export default function TeacherCatalogPage() {
       <section>
         <h1 className="text-2xl font-semibold text-ink">Групи і дисципліни</h1>
         <p className="mt-2 text-sm text-muted">
-          Створюйте групи й дисципліни самі. Дисципліни також можна видаляти
-          (якщо по них немає занять).
+          Створюйте й видаляйте групи та дисципліни самі. Видалення можливе,
+          якщо немає повʼязаних користувачів або занять.
         </p>
 
         {error ? (
@@ -153,8 +174,21 @@ export default function TeacherCatalogPage() {
               ) : (
                 <ul className="divide-y divide-line">
                   {groups.map((group) => (
-                    <li key={group.id} className="px-3 py-2 text-sm text-ink">
-                      {group.name}
+                    <li
+                      key={group.id}
+                      className="flex items-center justify-between gap-3 px-3 py-2 text-sm text-ink"
+                    >
+                      <span>{group.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteGroup(group)}
+                        disabled={deletingGroupId === group.id}
+                        className="shrink-0 rounded-lg border border-red-200 px-2.5 py-1 text-xs font-medium text-danger hover:bg-red-50 disabled:opacity-60"
+                      >
+                        {deletingGroupId === group.id
+                          ? 'Видалення...'
+                          : 'Видалити'}
+                      </button>
                     </li>
                   ))}
                 </ul>

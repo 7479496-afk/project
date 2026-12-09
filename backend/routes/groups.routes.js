@@ -145,7 +145,7 @@ router.put(
 router.delete(
   '/groups/:id',
   requireAuth,
-  requireRole('admin'),
+  requireRole('admin', 'teacher'),
   async (req, res) => {
     const id = Number(req.params.id);
 

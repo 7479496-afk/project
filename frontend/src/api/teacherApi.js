@@ -12,6 +12,13 @@ export function createGroup(token, name) {
   });
 }
 
+export function deleteGroup(token, id) {
+  return apiRequest(`/groups/${id}`, {
+    method: 'DELETE',
+    token,
+  });
+}
+
 export function getDisciplines(token) {
   return apiRequest('/disciplines', { token });
 }
